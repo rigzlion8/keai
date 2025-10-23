@@ -38,9 +38,9 @@ export async function activate(context: vscode.ExtensionContext) {
 
       try {
         const suggestions = await callAiModel(apiKey, model, code, provider);
-        vscode.window.showInformationMessage('Suggestions: ' + suggestions);
-      } catch (e) {
-        vscode.window.showErrorMessage('Error communicating with AI service.');
+        vscode.window.showInformationMessage('AI Analysis:', { modal: false, detail: suggestions });
+      } catch (e: any) {
+        vscode.window.showErrorMessage(`Error: ${e.message}`);
       }
     }),
 
@@ -72,7 +72,7 @@ async function promptForProviderAndModel() {
 
   if (!model) {
     if (provider === 'deepseek') {
-      const selectedModel = await vscode.window.showQuickPick(['deepseek-char', 'deepseek-reasoner'], {
+      const selectedModel = await vscode.window.showQuickPick(['deepseek-chat', 'deepseek-coder'], {
         placeHolder: `Select model for ${provider}`
       });
       if (selectedModel) {
@@ -131,8 +131,8 @@ class ChatSidebarViewProvider implements vscode.WebviewViewProvider {
         try {
           const aiResponse = await callAiModel(apiKey, model, message.text, provider);
           webviewView.webview.postMessage({ command: 'showResponse', text: aiResponse });
-        } catch (error) {
-          webviewView.webview.postMessage({ command: 'showError', text: 'Error communicating with AI service.' });
+        } catch (error: any) {
+          webviewView.webview.postMessage({ command: 'showError', text: `Error: ${error.message}` });
         }
       }
     });
@@ -145,7 +145,7 @@ class ChatSidebarViewProvider implements vscode.WebviewViewProvider {
       <body>
         <h3>Code Analyzer Chat</h3>
         <div id="chat" style="height: 250px; overflow-y:auto; border: 1px solid #ddd; padding: 8px;"></div>
-        <input type="text" id="messageInput" style="width: 70%;" />
+        <input type="text" id="messageInput" style="width: 70%;" placeholder="Type your message here..." />
         <button onclick="sendMessage()">Send</button>
 
         <script>
@@ -159,7 +159,8 @@ class ChatSidebarViewProvider implements vscode.WebviewViewProvider {
               chat.innerHTML += '<div><b>AI:</b> ' + message.text + '</div>';
               chat.scrollTop = chat.scrollHeight;
             } else if(message.command === 'showError') {
-              alert(message.text);
+              chat.innerHTML += '<div style="color: red;"><b>Error:</b> ' + message.text + '</div>';
+              chat.scrollTop = chat.scrollHeight;
             }
           });
 
@@ -171,6 +172,13 @@ class ChatSidebarViewProvider implements vscode.WebviewViewProvider {
               vscode.postMessage({ command: 'sendMessage', text });
             }
           }
+          
+          // Allow sending message with Enter key
+          input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+              sendMessage();
+            }
+          });
         </script>
       </body>
       </html>
