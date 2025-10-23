@@ -76,6 +76,10 @@
       {
         "command": "codeanalyzer.focusChatView",
         "title": "Focus Code Analyzer Chat"
+      },
+      {
+        "command": "codeanalyzer.openChatMessage",
+        "title": "Open Chat Message"
       }
     ],
     "configuration": {
@@ -96,8 +100,8 @@
           "enum": [
             "gpt-4",
             "gpt-3.5-turbo",
-            "deepseek-char",
-            "deepseek-reasoner"
+            "deepseek-chat",
+            "deepseek-coder"
           ],
           "default": "gpt-4",
           "description": "Select the AI model to use"

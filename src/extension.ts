@@ -43,6 +43,10 @@ export async function activate(context: vscode.ExtensionContext) {
         vscode.window.showErrorMessage(`Error: ${e.message}`);
       }
     }),
+    vscode.commands.registerCommand('codeanalyzer.openChatMessage', () => {
+      // This command opens the chat panel, same as openChat
+      ChatPanel.createOrShow(context.extensionUri, context);
+    }),
 
     // Register WebviewView provider for sidebar chat view
     vscode.window.registerWebviewViewProvider(
